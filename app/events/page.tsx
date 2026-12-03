@@ -1,98 +1,85 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowUpRight, MapPin } from "lucide-react";
-import { PageHero, SectionTitle } from "@/components/ui";
+import { ArrowUpRight } from "lucide-react";
+import { Cta, SectionTitle } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Events", description: "Meet creators, learn new skills, and build connections at CirklX events." };
+export const metadata: Metadata = { title: "Event Marketing, Reels & PR", description: "Promote your event, cover it on the ground, and share its best moments with CirklX Agency." };
 
-const events = [
-  { image: "connect", category: "Community Meetup", title: "CirklX Creator Connect", date: "16 Jan 2027 · 4:00–7:00 PM", description: "An evening of fresh ideas, real conversations, and your next creative collaboration." },
-  { image: "storytelling", category: "Workshop", title: "Storytelling That Sticks", date: "23 Jan 2027 · 11:00 AM–2:00 PM", description: "Turn everyday ideas into stories that connect. Create, experiment, and learn together." },
-  { image: "beyond", category: "Networking", title: "Beyond the Brief", date: "30 Jan 2027 · 5:00–8:00 PM", description: "Meet founders, creators, and big thinkers. One conversation could change what comes next." },
+const services = [
+  ["Event Marketing", "Plan a clear campaign around your event goals. We create promotional content, announcements, and social media updates that help the right people discover your event."],
+  ["Event Reels & Social Media Coverage", "Capture the moments that tell the story of your event. Our on-ground team covers the venue, crowd, performances, speaker moments, sponsor activations, and attendee reactions based on your brief."],
+  ["Event PR & Media Outreach", "Give local and relevant media a clear story to cover. We develop press material, share event details with relevant outlets, and coordinate follow-ups around announcements, interviews, or event highlights."],
 ] as const;
-const categories = [
-  ["conference", "Conferences", "Big ideas. Fresh perspectives."],
-  ["workshop", "Workshops", "Learn by doing, together."],
-  ["network", "Networking", "Conversations that go further."],
-  ["webinar", "Webinars", "A world of ideas, wherever you are."],
-  ["special", "Special Events", "Something a little extraordinary."],
-  ["community", "Community Meetups", "Good people. Shared passions."],
+const stages = [
+  ["Before the Event", "Build anticipation with announcements, promotional reels, registration campaigns, and press material."],
+  ["On Event Day", "Capture the venue, people, performances, speakers, and brand moments as they happen."],
+  ["After the Event", "Share highlight reels, recap films, and follow-up content that keeps the event visible."],
 ] as const;
-const moments = [
-  ["exchange", "The Creator Exchange", "Conversations, connections & creative energy"],
-  ["matter", "Make It Matter", "Hands-on learning. Ideas brought to life."],
-  ["after-hours", "Ideas After Hours", "A good evening with even better company"],
+const coverage = [
+  ["b523c", "Political Campaigns & Road Shows"], ["8f40c", "Political Rallies & Public Meetings"],
+  ["9dc8f", "Nasha Mukti (Drug-Free Awareness) Events"], ["d23db", "Social Awareness Programs"],
+  ["cb719", "College & University Events"], ["b5a94", "Public Gatherings & Community Events"],
+  ["402a9", "Cultural Programs & Youth Festivals"],
 ] as const;
-const benefits = [
-  ["network", "Meet Like-Minded People", "Find your circle of creators, thinkers, and people who share your curiosity."],
-  ["learn", "Learn From Experts", "Get real insights and practical takeaways from people who know their craft."],
-  ["opportunity", "Discover New Opportunities", "Explore fresh ideas, collaborations, and possibilities for what comes next."],
-  ["community", "Build Valuable Connections", "Start meaningful conversations that continue long after the event."],
+const deliverables = [
+  "Event highlight reels for Instagram and Facebook", "Instagram Stories and short clips for event-day updates",
+  "Speaker, performer, and attendee clips for individual features", "Exhibitor and sponsor reels for partners who need dedicated content",
+  "Recap films and edited highlights for post-event promotion",
+];
+const formats = [
+  ["Dandiya Nights & Cultural Festivals", "Promote ticket bookings and capture performances, crowd energy, and the moments people want to share."],
+  ["Business Carnivals & Networking Events", "Introduce participating businesses and capture conversations, founder bites, product demos, and networking moments."],
+  ["Trade Fairs & Exhibitions", "Promote visitor registrations and exhibitor participation. Cover stall walkthroughs, product demos, buyer interactions, and sponsor features."],
+  ["Corporate Events & Conferences", "Cover keynote sessions, speaker highlights, panel discussions, award moments, and event recaps for your brand channels."],
+  ["Brand Launches & Inaugurations", "Build anticipation before opening day and capture the ribbon cutting, guest arrivals, product experience, and first reactions."],
+  ["Concerts, College Fests & Community Events", "Promote the lineup and schedule, then capture performances, audience reactions, and behind-the-scenes moments."],
+] as const;
+const roles = [
+  ["Event Organiser", "Plan event promotion, capture the full venue experience, and deliver recap content you can use for your next edition."],
+  ["Exhibitor", "Promote your stall before the event and create focused coverage of your products, demos, and team during the fair."],
+  ["Sponsor or Brand Partner", "Capture your branding, stall activity, stage mentions, and audience interactions in dedicated social clips."],
+  ["Venue or Event Planner", "Showcase the setup, guest experience, and event highlights for your portfolio and future bookings."],
 ] as const;
 
-function EventIcon({ name }: { name: string }) {
-  return <span className="inline-grid size-10 shrink-0 place-items-center rounded-lg bg-[#d6ff01]"><Image src={`/figma/event-${name}.svg`} alt="" width={24} height={24} /></span>;
+function SplitSection({ label, children, dark = false }: { label: string; children: React.ReactNode; dark?: boolean }) {
+  return <section data-theme={dark ? "dark" : "light"} className={dark ? "bg-[#15140f] text-white" : "bg-[#f4f2eb]"}>
+    <div className="container-x grid gap-8 py-20 md:gap-14 md:py-[100px] lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-[60px]">
+      <p className={`pt-3 text-sm uppercase tracking-wide md:text-lg ${dark ? "text-[#d6ff01]" : ""}`}>{label}</p>
+      <div className="min-w-0">{children}</div>
+    </div>
+  </section>;
 }
 
 export default function EventsPage() {
   return <>
-    <PageHero title="Where Ideas Meet" accent="Experiences." description="Discover exciting events, meaningful connections, and unforgettable experiences. Explore what's happening and be part of something extraordinary." />
-    <section className="section-pad">
-      <div className="container-x">
-        <SectionTitle className="text-center">What&apos;s <span className="serif">Coming Up?</span></SectionTitle>
-        <p className="mx-auto mt-4 max-w-[650px] text-center text-sm leading-relaxed text-black/55 md:text-base">Explore our upcoming events and find the perfect opportunity to connect, learn, and experience something new.</p>
-        <div className="mt-8 grid gap-6 md:mt-12 md:grid-cols-2 lg:grid-cols-3">
-          {events.map((event, index) => <article key={event.title} className="flex min-w-0 flex-col overflow-hidden rounded-2xl bg-white">
-            <div className="relative aspect-[364/224]">
-              <Image src={`/figma/event-${event.image}.png`} alt={event.title} fill sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 364px" className="object-cover" />
-              <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-2 text-[10px] font-semibold uppercase md:text-xs">{event.category}</span>
-            </div>
-            <div className="flex flex-1 flex-col p-5">
-              <p className="self-start rounded-full bg-black/5 px-3 py-1 text-xs text-black/70">{event.date}</p>
-              <h2 className="mt-3 text-xl font-semibold">{event.title}</h2>
-              <p className="mt-2 flex items-center gap-2 text-sm text-black/55"><MapPin size={15} />Hisar, Haryana</p>
-              <p className="mb-5 mt-3 text-sm leading-relaxed text-black/55">{event.description}</p>
-              <Link href={`/contact?subject=${encodeURIComponent(`Event registration: ${event.title}`)}`} className={`relative mt-auto flex min-h-11 items-center justify-between rounded-full border border-black/10 px-4 text-sm font-semibold ${index === 0 ? "bg-[#d6ff01]" : "hover:bg-[#d6ff01]"}`}>Register Now <ArrowUpRight size={16} /><span className="sr-only"> for {event.title}</span></Link>
-            </div>
-          </article>)}
-        </div>
+    <section data-theme="dark" className="relative flex min-h-[550px] items-center justify-center overflow-hidden bg-black px-5 pb-16 pt-40 text-center text-white">
+      <Image src="/figma/events-v2/hero.png" alt="" fill priority sizes="100vw" className="object-cover opacity-55" />
+      <div className="absolute inset-0 bg-black/45" />
+      <div className="relative mx-auto max-w-[900px]">
+        <span className="mb-5 inline-block rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs">✦ &nbsp; EVENTS</span>
+        <h1 className="text-[42px] font-semibold leading-[1.05] tracking-tight md:text-[56px]">Event Marketing, <span className="serif text-[#d6ff01]">Reels<br className="hidden md:block" /> & PR</span></h1>
+        <p className="mx-auto mt-6 max-w-[780px] text-sm leading-6 text-white/85 md:text-base">From dandiya nights and business carnivals to trade fairs and exhibitions, CirklX Agency helps you promote your event, cover it on the ground, and turn its best moments into content people can share.</p>
       </div>
     </section>
-    <section data-theme="dark" className="grid bg-[#15140f] text-white md:grid-cols-2">
-      <div className="flex flex-col justify-center px-5 py-14 md:py-20 md:pl-[max(20px,calc((100vw-1140px)/2))] md:pr-10">
-        <SectionTitle>Don&apos;t Miss Our<br /><span className="serif text-[#d6ff01]">Featured Event</span></SectionTitle>
-        <p className="mt-4 max-w-md text-sm leading-relaxed text-white/60">An exclusive experience bringing together creative minds, industry leaders, and passionate people.</p>
-        <h3 className="mt-8 text-xl font-semibold">Creative Futures Summit 2027</h3>
-        <p className="mt-3 self-start rounded-full bg-[#d6ff01]/15 px-3 py-2 text-xs text-[#d6ff01]">13 Feb 2027 · 10:00 AM–6:00 PM</p>
-        <p className="mt-3 flex items-center gap-2 text-sm text-white/65"><MapPin size={16} />Gurugram, India</p>
-      </div>
-      <div className="relative min-h-[300px] md:min-h-[520px]"><Image src="/figma/event-summit.png" alt="Speaker and audience at the Creative Futures Summit" fill sizes="(max-width: 767px) 100vw, 54vw" className="object-cover" /></div>
+    <SplitSection label="What we do">
+      <SectionTitle>How We Support <span className="serif">Your Event</span></SectionTitle>
+      <p className="mt-5 leading-6">From the first announcement to the final recap, we bring event marketing, content coverage, and PR together around your goals.</p>
+      <div className="mt-7 space-y-4">{services.map(([title, copy], index) => <article key={title} className="flex gap-6 rounded-2xl bg-white p-6 md:p-7"><span className="serif min-w-10 text-2xl">0{index + 1}</span><div><h3 className="text-xl font-semibold md:text-2xl">{title}</h3><p className="mt-3 leading-6">{copy}</p></div></article>)}</div>
+    </SplitSection>
+    <section data-theme="dark" className="bg-[#15140f] px-5 py-20 text-white md:py-[100px]"><div className="container-x text-center">
+      <SectionTitle>From the First Announcement<br /><span className="serif text-[#d6ff01]">to the Final Recap</span></SectionTitle>
+      <p className="mx-auto mt-6 max-w-[700px] leading-6 text-white/80">Every event has a different goal. For a dandiya night, it might be ticket bookings. For an exhibition, it might be visitor registrations, exhibitor enquiries, or sponsor visibility.</p>
+      <div className="mt-10 grid gap-7 text-left md:grid-cols-3">{stages.map(([title, copy], index) => <article key={title} className="border-t border-white/20 pt-5"><span className="serif text-2xl text-[#d6ff01]">0{index + 1}</span><h3 className="mt-3 text-xl font-semibold md:text-2xl">{title}</h3><p className="mt-3 leading-6 text-white/80">{copy}</p></article>)}</div>
+      <div className="mt-10"><Cta href="/contact?subject=Event%20marketing">Get a Plan for Your Event</Cta></div>
+    </div></section>
+    <section data-theme="light" className="overflow-hidden bg-[#f4f2eb] py-20 md:py-[100px]">
+      <div className="container-x text-center"><SectionTitle>We Cover Every Event, <span className="serif">Big or Small</span></SectionTitle><p className="mx-auto mt-5 max-w-[710px] leading-6">On-ground content that captures the people, places, and energy that make your event memorable.</p></div>
+      <div className="rail mt-10 flex snap-x gap-3 overflow-x-auto px-5 pb-2 md:gap-4">{coverage.map(([image, title]) => <article key={image} className="relative aspect-[250/340] w-[200px] shrink-0 snap-start overflow-hidden rounded-2xl bg-black md:w-[250px]"><Image src={`/figma/events-v2/${image}.png`} alt="" fill sizes="250px" className="object-cover" /><div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" /><h3 className="absolute inset-x-4 bottom-5 text-center text-base font-semibold leading-snug text-white md:text-lg">{title}</h3></article>)}</div>
     </section>
-    <section className="section-pad">
-      <div className="container-x">
-        <SectionTitle className="text-center">Event <span className="serif">Categories</span></SectionTitle>
-        <p className="mt-4 text-center text-sm text-black/55">Find your people. Follow your curiosity.</p>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 md:mt-12">
-          {categories.map(([icon, title, description]) => <div key={title} className="rounded-xl bg-white p-5"><div className="flex items-center gap-3"><EventIcon name={icon} /><h3 className="font-semibold">{title}</h3></div><p className="mt-4 text-sm text-black/55">{description}</p></div>)}
-        </div>
-      </div>
-    </section>
-    <section className="pb-20 md:pb-[150px]">
-      <div className="container-x">
-        <SectionTitle className="text-center">Moments We&apos;ve <span className="serif">Created</span></SectionTitle>
-        <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-black/55">Take a look back at the experiences, connections, and memories from our previous events.</p>
-        <div className="mt-8 grid gap-8 md:mt-12 md:grid-cols-3">
-          {moments.map(([image, title, description]) => <article key={title}><div className="relative aspect-[364/330] overflow-hidden rounded-2xl"><Image src={`/figma/event-${image}.png`} alt={title} fill sizes="(max-width: 767px) 100vw, 364px" className="object-cover" /></div><h3 className="mt-5 text-xl font-semibold">{title}</h3><p className="mt-2 text-sm text-black/55">{description}</p></article>)}
-        </div>
-      </div>
-    </section>
-    <section className="pb-20 md:pb-[150px]">
-      <div className="container-x">
-        <SectionTitle className="text-center">Why <span className="serif">Attend?</span></SectionTitle>
-        <p className="mt-4 text-center text-sm text-black/55">Come for the ideas. Leave with a little more.</p>
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 md:mt-12">{benefits.map(([icon, title, description]) => <article key={title} className="rounded-xl bg-white p-6"><EventIcon name={icon} /><h3 className="mt-4 font-semibold">{title}</h3><p className="mt-3 text-sm leading-relaxed text-black/55">{description}</p></article>)}</div>
-      </div>
-    </section>
+    <section data-theme="light" className="bg-[#f4f2eb] py-20 md:py-[100px]"><div className="container-x grid items-center gap-10 lg:grid-cols-[1fr_360px] lg:gap-16"><div><SectionTitle>On-Ground Event Reels &<br /><span className="serif">Social Media Coverage</span></SectionTitle><p className="mt-5 leading-6">Capture the moments that tell your event&apos;s story and turn them into useful content for your channels and partners.</p><ul className="mt-7 space-y-4">{deliverables.map(item => <li key={item} className="flex gap-3 leading-6"><ArrowUpRight className="mt-1 size-4 shrink-0" />{item}</li>)}</ul></div><div className="relative aspect-[360/460] overflow-hidden rounded-2xl"><Image src="/figma/events-v2/372d1.png" alt="On-ground event coverage" fill sizes="(max-width: 1023px) 100vw, 360px" className="object-cover" /></div></div></section>
+    <section data-theme="light" className="bg-[#f4f2eb] py-20 md:py-[100px]"><div className="container-x grid items-center gap-10 lg:grid-cols-[360px_1fr] lg:gap-16"><div className="relative aspect-[360/430] overflow-hidden rounded-2xl"><Image src="/figma/events-v2/97990.png" alt="Event media outreach" fill sizes="(max-width: 1023px) 100vw, 360px" className="object-cover" /></div><div><SectionTitle>Event PR & <span className="serif">Media Outreach</span></SectionTitle><p className="mt-5 leading-6">Help local and relevant media understand why your event matters. We prepare press material, share useful event details, and coordinate follow-ups around announcements, interviews, and highlights.</p><ul className="mt-6 list-disc space-y-2 pl-5 leading-6"><li>Press notes and event announcements</li><li>Media outreach and interview coordination</li><li>Post-event highlights and follow-up material</li></ul><p className="mt-7 rounded-xl bg-white p-5 text-sm leading-6">Publication and interview decisions are made by the individual media outlets. Paid media placements, where requested and available, are scoped separately.</p></div></div></section>
+    <SplitSection label="Every kind of event"><SectionTitle>Events We <span className="serif">Market & Cover</span></SectionTitle><div className="mt-7 grid gap-6 sm:grid-cols-2">{formats.map(([title, copy], index) => <article key={title} className="rounded-2xl bg-white p-7"><span className="serif text-2xl">0{index + 1}</span><h3 className="mt-4 text-xl font-semibold md:text-2xl">{title}</h3><p className="mt-4 leading-6">{copy}</p></article>)}</div></SplitSection>
+    <SplitSection label="Built around your role" dark><SectionTitle>Support for Organisers,<br /><span className="serif text-[#d6ff01]">Exhibitors & Sponsors</span></SectionTitle><div className="mt-7">{roles.map(([title, copy]) => <div key={title} className="grid gap-3 border-b border-white/20 py-5 md:grid-cols-[240px_1fr] md:gap-8"><h3 className="text-xl font-semibold text-[#d6ff01] md:text-2xl">{title}</h3><p className="leading-6">{copy}</p></div>)}</div></SplitSection>
+    <SplitSection label="Selected work"><SectionTitle>See How We <span className="serif">Cover Events</span></SectionTitle><p className="mt-5 leading-6">Explore our event reels, highlight films, and promotional creatives to see how CirklX captures the experience and presents it across social media.</p><div className="mt-7 grid gap-5 sm:grid-cols-3">{[1, 2, 3].map(number => <article key={number} className="rounded-2xl bg-[#15140f] p-6 text-white"><p className="text-sm text-[#d6ff01]">PROJECT 0{number}</p><h3 className="mt-5 text-2xl font-semibold">[Event Name]<br />[City]</h3><p className="mt-5">[Event type]</p><p className="mt-5">Scope<br />[Actual scope]</p><p className="mt-5">Deliverables<br />[Actual deliverables]</p><span className="mt-5 block text-[#d6ff01]">Watch the Reel ↗</span></article>)}</div><p className="mt-7 rounded-xl bg-white p-5 leading-6">Portfolio templates — add 3–6 real projects with the event name, city, actual scope, deliverables, and reel link. Only include verified results.</p></SplitSection>
   </>;
 }

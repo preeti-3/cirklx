@@ -1,7 +1,7 @@
 export const latestPosts = [
   { slug: "the-power-of-branding", image: "/figma/blog-branding.png", date: "11 Nov 2026", title: "The Power of Branding", description: "Discover how a strong brand identity helps businesses stand out and build lasting customer trust." },
   { slug: "design-that-drives-growth", image: "/figma/blog-design.png", date: "02 Nov 2026", title: "Design That Drives Growth", description: "Explore how thoughtful website design creates better user experiences and drives business growth." },
-  { slug: "marketing-that-makes-impact", image: "/figma/blog-marketing.png", date: "06 Nov 2026", title: "Marketing That Makes Impact", description: "Learn how creative campaigns and smart digital strategies can help your brand reach the right audience." },
+  { slug: "marketing-that-makes-impact", image: "/figma/blog-marketing.png", date: "15 Nov 2026", title: "Marketing That Makes Impact", description: "Learn how creative campaigns and smart digital strategies can help your brand reach the right audience." },
 ] as const;
 
 export type BlogSection = { heading: string; paragraphs: string[]; bullets?: string[] };
@@ -31,7 +31,7 @@ const articles: { category: string; published: string; sections: BlogSection[]; 
     takeaway: "Design earns its place by making the next useful step easier.",
   },
   {
-    category: "Marketing", published: "2026-11-06",
+    category: "Marketing", published: "2026-11-15",
     sections: [
       { heading: "Choose an audience and a goal", paragraphs: ["A campaign becomes easier to plan when you know who it is for and what you want them to do. Introduce a new service, answer a buying question, or invite people to an event—then build your message around that specific purpose.", "Use the language your audience uses. Customer conversations and frequently asked questions are useful starting points for content that addresses an actual need."] },
       { heading: "Connect the content to the next step", paragraphs: ["A strong creative idea should lead somewhere useful. A product demonstration can lead to product details. A behind-the-scenes video can lead to your portfolio. An invitation should lead directly to event information."], bullets: ["Make the opening frame explain why the content matters.", "Show a concrete example rather than relying on broad promises.", "Use one clear call to action that matches the message."] },

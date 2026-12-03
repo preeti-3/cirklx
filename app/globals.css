@@ -27,16 +27,12 @@ a,
 input,
 textarea {
   -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
 }
 
 button,
 a {
   touch-action: manipulation;
-}
-
-:focus-visible {
-  outline: 3px solid var(--lime);
-  outline-offset: 3px;
 }
 
 .container-x {
