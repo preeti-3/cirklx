@@ -7,16 +7,26 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "admin:provision": "tsx --env-file-if-exists=.env.local scripts/provision-admin.ts",
+    "content:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate-content.ts",
+    "media:cleanup": "tsx --env-file-if-exists=.env.local scripts/cleanup-media.ts",
+    "test:admin": "tsx --test tests/admin.test.ts",
+    "test:admin:integration": "tsx --test tests/admin.integration.ts"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
+    "better-auth": "^1.7.30",
+    "cloudinary": "^2.11.0",
     "framer-motion": "^14.14.0",
     "lucide-react": "^1.22.0",
+    "mongodb": "^7.10.0",
     "next": "latest",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
-    "react-icons": "^5.7.0"
+    "react-icons": "^5.7.0",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.1",
@@ -25,7 +35,10 @@
     "@types/react-dom": "^19.2.3",
     "eslint": "^9.0.0",
     "eslint-config-next": "latest",
+    "mongodb-memory-server": "^12.0.0",
+    "prettier": "^3.10.2",
     "tailwindcss": "^4.3.1",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.3"
   }
 }

@@ -1,15 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { graphics } from "@/lib/content";
+import type { ContentItem } from "@/lib/content-schema";
 
-function GraphicCard({ src, copy }: { src: string; copy: number }) {
+function GraphicCard({ src, alt }: { src: string; alt: string }) {
   return (
     <article className="graphic-card relative h-[387px] w-[280px] shrink-0 overflow-hidden rounded-[20px] border border-black/10 bg-white sm:h-[446px] sm:w-[323px]">
       <div className="graphic-art absolute inset-x-[10px] top-[10px] h-[329px] overflow-hidden rounded-[20px] sm:inset-x-[11px] sm:top-[11px] sm:h-[379px]">
         <Image
           src={src}
-          alt={`CirklX portfolio graphic ${copy + 1}`}
+          alt={alt}
           fill
           sizes="(max-width: 640px) 46vw, 299px"
           className="object-cover"
@@ -51,8 +51,10 @@ function GraphicCard({ src, copy }: { src: string; copy: number }) {
 
 export function GraphicsShowcase({
   showViewAll = true,
+  items,
 }: {
   showViewAll?: boolean;
+  items: ContentItem[];
 }) {
   return (
     <>
@@ -69,8 +71,8 @@ export function GraphicsShowcase({
               data-copy={group}
               className="continuous-group gap-[21px] pr-[21px]"
             >
-              {graphics.map((src, index) => (
-                <GraphicCard key={`${group}-${index}`} src={src} copy={index} />
+              {items.map((item) => (
+                <GraphicCard key={`${group}-${item.id}`} src={item.media.url} alt={item.alt} />
               ))}
             </div>
           ))}

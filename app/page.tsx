@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { FeaturedReels } from "@/components/featured-reels";
-import { GraphicsShowcase } from "@/components/graphics-showcase";
+import { PublishedReels, PublishedGallery } from "@/components/published-portfolio";
 import { HomeFaq } from "@/components/home-faq";
 import { HomeHero } from "@/components/home-hero";
 import { SectionTitle } from "@/components/ui";
@@ -90,7 +89,7 @@ export default function HomePage() {
             Featured <span className="serif">Reels</span>
           </SectionTitle>
         </div>
-        <FeaturedReels />
+        <PublishedReels featured />
       </section>
 
       <section className="home-story bg-[#f4f2ed]">
@@ -155,7 +154,7 @@ export default function HomePage() {
         <SectionTitle className="mb-8 text-center md:mb-[50px]">
           Graphics
         </SectionTitle>
-        <GraphicsShowcase />
+        <PublishedGallery />
       </section>
 
       <section

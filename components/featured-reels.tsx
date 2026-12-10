@@ -4,95 +4,17 @@ import Image from "next/image";
 import { Pause, Play, Search, Volume2, VolumeX, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { FaInstagram } from "react-icons/fa";
+import { homeReels, instagramProfiles } from "@/lib/legacy-reels";
 
 export type FeaturedReel = {
-  id: number;
+  id: number | string;
   video: string;
   poster: string;
   handle: string;
   followers: string;
   category?: string;
+  instagramUrl?: string;
 };
-const instagramProfiles: Record<string, string> = {
-  "@logicgpt": "https://www.instagram.com/logicgpt/",
-  "@mr_techog": "https://www.instagram.com/mr_techog/",
-  "@uditgpt": "https://www.instagram.com/uditgpt/",
-  "@dr.himanshu_grover_": "https://www.instagram.com/dr.himanshu_grover_/",
-  "@fit.niya": "https://www.instagram.com/fit.niya/",
-  "@houseofbinti": "https://www.instagram.com/houseofbinti/",
-};
-const homeReels: FeaturedReel[] = [
-  {
-    id: 1,
-    video: "/video1-opt.mp4",
-    poster: "/thumb1.webp",
-    handle: "@logicgpt",
-    followers: "403k followers",
-  },
-  {
-    id: 2,
-    video: "/video2-opt.mp4",
-    poster: "/thumb3.webp",
-    handle: "@mr_techog",
-    followers: "215k followers",
-  },
-  {
-    id: 3,
-    video: "/video3-opt.mp4",
-    poster: "/thumb4.webp",
-    handle: "@logicgpt",
-    followers: "403k followers",
-  },
-  {
-    id: 4,
-    video: "/video4-opt.mp4",
-    poster: "/thumb2.webp",
-    handle: "@mr_techog",
-    followers: "215k followers",
-  },
-  {
-    id: 5,
-    video: "/video5-opt.mp4",
-    poster: "/thumb3.webp",
-    handle: "@uditgpt",
-    followers: "732k followers",
-  },
-  {
-    id: 6,
-    video: "/video6-opt.mp4",
-    poster: "/thumb6.webp",
-    handle: "@dr.himanshu_grover_",
-    followers: "657k followers",
-  },
-  {
-    id: 7,
-    video: "/video7-opt.mp4",
-    poster: "/thumb7.webp",
-    handle: "@fit.niya",
-    followers: "73.1k followers",
-  },
-  {
-    id: 8,
-    video: "/video8-opt.mp4",
-    poster: "/thumb5.webp",
-    handle: "@dr.himanshu_grover_",
-    followers: "657k followers",
-  },
-  {
-    id: 9,
-    video: "/video9-opt.mp4",
-    poster: "/thumb9.webp",
-    handle: "@houseofbinti",
-    followers: "23.6k followers",
-  },
-  {
-    id: 10,
-    video: "/video10-opt.mp4",
-    poster: "/thumb8.webp",
-    handle: "@fit.niya",
-    followers: "73.1k followers",
-  },
-];
 
 function ReelCard({
   reel,
@@ -184,7 +106,7 @@ function ReelCard({
         </button>
       )}
       <a
-        href={instagramProfiles[reel.handle]}
+        href={reel.instagramUrl || instagramProfiles[reel.handle]}
         target="_blank"
         rel="noreferrer"
         aria-label={`Open ${reel.handle} on Instagram`}
@@ -206,10 +128,12 @@ function ReelCard({
 
 export function FeaturedReels({
   items = homeReels,
+  rail = true,
 }: {
   items?: FeaturedReel[];
+  rail?: boolean;
 }) {
-  const isHomeRail = items === homeReels;
+  const isHomeRail = rail;
   const [playingCount, setPlayingCount] = useState(0);
   const [filter, setFilter] = useState("All Reels");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -237,7 +161,7 @@ export function FeaturedReels({
         9: "College Reels",
         10: "Institution Reels",
       } as Record<number, string>
-    )[reel.id];
+    )[Number(reel.id)];
   const visibleItems = items.filter(
     (reel) =>
       (filter === "All Reels" || categoryFor(reel) === filter) &&
@@ -310,7 +234,7 @@ export function FeaturedReels({
                     setSearchOpen(false);
                     setQuery("");
                   }}
-                  className="flex min-h-[33px] w-full items-center gap-2 border-t border-black/[.06] text-left text-[11px] text-[#4b4a55] hover:text-black"
+                  className="flex min-h-8.25 w-full items-center gap-2 border-t border-black/[.06] text-left text-[11px] text-[#4b4a55] hover:text-black"
                 >
                   <Search size={13} className="shrink-0 text-black/30" />
                   {category}

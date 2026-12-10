@@ -1,12 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import { ClientLogoStrip } from "@/components/client-logo-strip";
-import { FeaturedReels } from "@/components/featured-reels";
-import { GraphicsShowcase } from "@/components/graphics-showcase";
+import { PublishedReels, PublishedGallery } from "@/components/published-portfolio";
 import { GrowthImpact } from "@/components/growth-impact";
-import { MediaRail } from "@/components/media-rail";
 import { PageHero, SectionTitle } from "@/components/ui";
-import { branding, products } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Our Work",
@@ -40,56 +35,23 @@ export default function WorkPage() {
         </div>
       </section>
       <WorkSection title="Featured" accent="Reels" fullBleed>
-        <FeaturedReels />
+        <PublishedReels />
       </WorkSection>
       <WorkSection title="Graphics" fullBleed>
-        <GraphicsShowcase showViewAll={false} />
+        <PublishedGallery showViewAll={false} />
       </WorkSection>
       <WorkSection
         title="Product"
         subtitle="Stunning product visuals that convert"
         fullBleed
       >
-        <MediaRail
-          kind="product"
-          controls={false}
-          items={products.map((src, i) => ({
-            src,
-            alt: `Product photography ${i + 1}`,
-            label: [
-              "Studio",
-              "3D Render",
-              "Photography",
-              "Studio",
-              "3D Render",
-            ][i],
-          }))}
-        />
+        <PublishedGallery category="Product" />
       </WorkSection>
       <WorkSection
         title="Branding"
         subtitle="Complete identity systems built to scale"
       >
-        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
-          {branding.map((src, i) => (
-            <div
-              key={src}
-              className="relative aspect-[1.44] overflow-hidden rounded-2xl"
-            >
-              <Image
-                src={src}
-                alt={`Brand identity project ${i + 1}`}
-                fill
-                loading="eager"
-                className="object-cover"
-                sizes="(max-width: 640px) 50vw, 33vw"
-              />
-              <span className="absolute bottom-2 left-2 rounded-full bg-[#d6ff01] px-2 py-1 text-[8px] font-semibold sm:bottom-3 sm:left-3 sm:px-3 sm:text-[10px]">
-                VIEW PROJECT
-              </span>
-            </div>
-          ))}
-        </div>
+        <PublishedGallery category="Branding" />
       </WorkSection>
       <GrowthImpact />
     </>
