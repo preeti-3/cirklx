@@ -5,6 +5,8 @@ import { Pause, Play, Search, Volume2, VolumeX, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { FaInstagram } from "react-icons/fa";
 import { homeReels, instagramProfiles } from "@/lib/legacy-reels";
+import { matchesReel } from "@/lib/reel-search";
+import { reelCategories } from "@/lib/content-schema";
 
 export type FeaturedReel = {
   id: number | string;
@@ -14,6 +16,9 @@ export type FeaturedReel = {
   followers: string;
   category?: string;
   instagramUrl?: string;
+  title?: string;
+  description?: string;
+  keywords?: string;
 };
 
 function ReelCard({
@@ -138,14 +143,6 @@ export function FeaturedReels({
   const [filter, setFilter] = useState("All Reels");
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const categories = [
-    "All Reels",
-    "School Reels",
-    "Wedding Reels",
-    "Office Reels",
-    "Institution Reels",
-    "College Reels",
-  ];
   const categoryFor = (reel: FeaturedReel) =>
     reel.category ??
     (
@@ -162,13 +159,15 @@ export function FeaturedReels({
         10: "Institution Reels",
       } as Record<number, string>
     )[Number(reel.id)];
+  const categories = Array.from(new Set([
+    "All Reels",
+    ...reelCategories,
+    ...items.map(categoryFor).filter((category): category is string => Boolean(category)),
+  ]));
   const visibleItems = items.filter(
     (reel) =>
       (filter === "All Reels" || categoryFor(reel) === filter) &&
-      (!query ||
-        `${reel.handle} ${categoryFor(reel)}`
-          .toLowerCase()
-          .includes(query.toLowerCase())),
+      matchesReel(query, reel.handle, categoryFor(reel), reel.title, reel.description, reel.keywords),
   );
   const showFilteredResults = filter !== "All Reels" || query.trim().length > 0;
   const handlePlaybackChange = (isPlaying: boolean) =>
@@ -190,7 +189,7 @@ export function FeaturedReels({
           <button
             key={label}
             type="button"
-            onClick={() => setFilter(label)}
+            onClick={() => { setFilter(label); setQuery(""); }}
             className={`min-h-8 shrink-0 rounded-full border px-3 text-[11px] font-medium shadow-[0_0_26px_rgba(214,255,1,.08)] transition md:min-h-[45px] md:px-[23px] md:text-base md:font-semibold ${filter === label ? "border-[#15140f] bg-[#d6ff01] text-[#15140f]" : "border-[#15140f]/10 text-[#15140f]/70 hover:border-[#15140f]/30"}`}
           >
             {label}
@@ -212,17 +211,13 @@ export function FeaturedReels({
               <input
                 autoFocus
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => { setQuery(event.target.value); setFilter("All Reels"); }}
                 type="search"
-                placeholder="Reels"
+                placeholder="Search school reels, institution reels…"
                 aria-label="Search reels"
                 className="w-full bg-transparent text-xs text-[#15140f] focus-visible:outline-none outline-none placeholder:text-[#15140f]/65"
               />
-              <X
-                size={16}
-                className="shrink-0 text-black/40 cursor-pointer"
-                onClick={() => setSearchOpen(false)}
-              />
+              <button type="button" aria-label="Clear and close reel search" onClick={() => { setSearchOpen(false); setQuery(""); }} className="grid size-8 shrink-0 place-items-center text-black/40"><X size={16} /></button>
             </label>
             <div className="px-4 pb-2">
               {categories.slice(1).map((category) => (

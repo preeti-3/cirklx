@@ -25,6 +25,7 @@ const blank = (kind: "reel" | "gallery"): ContentInput => ({
   kind,
   title: "",
   description: "",
+  keywords: "",
   alt: "",
   category: kind === "reel" ? "School Reels" : "Graphics",
   handle: "",
@@ -40,13 +41,14 @@ const blank = (kind: "reel" | "gallery"): ContentInput => ({
   },
   thumbnail: null,
 });
-type ListResult = { items: ContentItem[]; total: number; page: number };
+type ListResult = { items: ContentItem[]; total: number; page: number; categories: string[] };
 
 export function ContentManager({ kind }: { kind: "reel" | "gallery" }) {
   const [result, setResult] = useState<ListResult>({
     items: [],
     total: 0,
     page: 1,
+    categories: [],
   });
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
@@ -65,7 +67,9 @@ export function ContentManager({ kind }: { kind: "reel" | "gallery" }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const searchParams = useSearchParams();
   const editId = searchParams.get("edit");
-  const categories = kind === "reel" ? reelCategories : galleryCategories;
+  const categories = kind === "reel"
+    ? Array.from(new Set([...reelCategories, ...result.categories, ...(category ? [category] : [])]))
+    : galleryCategories;
   const load = useCallback(
     async (signal?: AbortSignal) => {
       setLoading(true);
@@ -325,6 +329,23 @@ export function ContentManager({ kind }: { kind: "reel" | "gallery" }) {
                 <div className="admin-form-row">
                   <label>
                     Category
+                    {kind === "reel" ? (
+                      <>
+                        <input
+                          list="reel-category-options"
+                          value={editor.category}
+                          onChange={(e) => update("category", e.target.value)}
+                          maxLength={80}
+                          required
+                          aria-invalid={!!fields.category}
+                          placeholder="e.g. Tech Reels or Restaurant Reels"
+                        />
+                        <datalist id="reel-category-options">
+                          {categories.map((item) => <option key={item} value={item} />)}
+                        </datalist>
+                        <small>Choose a suggestion or type a new category.</small>
+                      </>
+                    ) : (
                     <select
                       value={editor.category}
                       onChange={(e) => update("category", e.target.value)}
@@ -333,6 +354,7 @@ export function ContentManager({ kind }: { kind: "reel" | "gallery" }) {
                         <option key={item}>{item}</option>
                       ))}
                     </select>
+                    )}
                     {fieldError("category")}
                   </label>
                   <label>
@@ -356,6 +378,11 @@ export function ContentManager({ kind }: { kind: "reel" | "gallery" }) {
                     value={editor.description}
                     onChange={(e) => update("description", e.target.value)}
                   />
+                </label>
+                <label>
+                  Search keywords
+                  <input maxLength={500} value={editor.keywords || ""} onChange={e => update("keywords", e.target.value)} placeholder="tech, restaurant, food, campus" />
+                  <small>Add any keywords, separated by commas. Categories, titles, descriptions, and keywords are searchable.</small>
                 </label>
                 {kind === "gallery" ? (
                   <label>
@@ -500,10 +527,10 @@ export function ContentManager({ kind }: { kind: "reel" | "gallery" }) {
           <div className="admin-toolbar">
             <label className="admin-search">
               <Search size={18} />
-              <span className="sr-only">Search by title</span>
+              <span className="sr-only">Search by title, category, or keywords</span>
               <input
                 type="search"
-                placeholder="Search by title…"
+                placeholder={kind === "reel" ? "Search school reels, institution reels…" : "Search title, category, keywords…"}
                 value={query}
                 onChange={(event) => {
                   setQuery(event.target.value);

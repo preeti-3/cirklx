@@ -5,17 +5,13 @@ import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { BlogShare } from "@/components/blog-share";
 import { Cta, SectionTitle } from "@/components/ui";
-import { blogPosts } from "@/lib/blog";
+import { publishedBlogs } from "@/lib/public-editorial";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
-export function generateStaticParams() {
-  return blogPosts.map(({ slug }) => ({ slug }));
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
+  const blogPosts = await publishedBlogs();
   const post = blogPosts.find(post => post.slug === slug);
   if (!post) notFound();
   return {
@@ -29,17 +25,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BlogDetailPage({ params }: Props) {
   const { slug } = await params;
+  const blogPosts = await publishedBlogs();
   const post = blogPosts.find(post => post.slug === slug);
   if (!post) notFound();
   const related = blogPosts.filter(item => item.slug !== slug).slice(0, 3);
-  const branding = post.slug === "the-power-of-branding";
   const sectionId = (index: number) => "article-section-" + (index + 1);
 
   return <div data-theme="light" className="blog-detail pb-20 pt-28 md:pb-[120px] md:pt-[170px]">
     <article className="blog-article container-x">
       <header className="blog-heading">
-        <h1>{branding ? <>The Power of Branding in <span className="serif">Today&apos;s Digital World</span></> : post.title}</h1>
-        <p>{branding ? "A strong brand is more than just a logo. It's the identity, experience, and story that makes your business memorable." : post.description}</p>
+        <h1>{post.title}</h1>
+        <p>{post.description}</p>
       </header>
       <nav className="blog-toc" aria-label="Table of contents">
         <h2>Table of Content</h2>
@@ -61,6 +57,7 @@ export default async function BlogDetailPage({ params }: Props) {
           {section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
           {section.bullets && <ul>{section.bullets.map(item => <li key={item}>{item}</li>)}</ul>}
         </section>)}
+        {post.takeaway && <aside className="my-8 rounded-2xl bg-white p-6"><h2 className="text-xl font-semibold">Key takeaway</h2><p className="mt-3">{post.takeaway}</p></aside>}
         <BlogShare />
         <div className="mt-9 flex flex-col items-start justify-between gap-5 rounded-[20px] border border-black/10 bg-white p-6 sm:flex-row sm:items-center">
           <div><h2 className="text-lg font-semibold">Ready to put these ideas to work?</h2><p className="mt-2 text-sm leading-relaxed text-black/55">Let&apos;s talk about your next creative project.</p></div>

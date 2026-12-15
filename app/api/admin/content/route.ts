@@ -7,6 +7,7 @@ import {
   serializeContent,
 } from "@/lib/content-store";
 import { contentSchema } from "@/lib/content-schema";
+import { contentSearch } from "@/lib/reel-search";
 
 export const runtime = "nodejs";
 export async function GET(request: Request) {
@@ -15,7 +16,7 @@ export async function GET(request: Request) {
     const params = new URL(request.url).searchParams;
     const kind: "gallery" | "reel" =
       params.get("kind") === "gallery" ? "gallery" : "reel";
-    const q = (params.get("q") || "").slice(0, 100);
+    const q = (params.get("q") || "").slice(0, 100).trim();
     const category = params.get("category");
     const parsedPage = Number(params.get("page") || 1);
     const page = Number.isInteger(parsedPage)
@@ -26,14 +27,11 @@ export async function GET(request: Request) {
       ...(category ? { category } : {}),
       ...(q
         ? {
-            title: {
-              $regex: q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
-              $options: "i",
-            },
+            $and: contentSearch(q),
           }
         : {}),
     };
-    const [docs, total] = await Promise.all([
+    const [docs, total, categories] = await Promise.all([
       contents()
         .find(filter)
         .sort({ order: 1, _id: 1 })
@@ -41,9 +39,10 @@ export async function GET(request: Request) {
         .limit(12)
         .toArray(),
       contents().countDocuments(filter),
+      contents().distinct("category", { kind }),
     ]);
     return Response.json(
-      { items: docs.map(serializeContent), total, page },
+      { items: docs.map(serializeContent), total, page, categories },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {

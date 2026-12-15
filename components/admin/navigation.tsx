@@ -7,6 +7,8 @@ import {
   LayoutDashboard,
   ArrowUpRight,
   LogOut,
+  BookOpen,
+  MessageSquare,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { useState } from "react";
@@ -27,6 +29,8 @@ export function AdminNavigation({ name }: { name: string }) {
             ["/admin", "Overview", LayoutDashboard],
             ["/admin/reels", "Reels", Film],
             ["/admin/gallery", "Gallery", Images],
+            ["/admin/blogs", "Blogs", BookOpen],
+            ["/admin/reviews", "Reviews", MessageSquare],
           ] as const
         ).map(([href, label, Icon]) => (
           <Link

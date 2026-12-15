@@ -16,6 +16,7 @@ const reelCategories: Record<number, string> = {
 export function legacyContent(): (ContentInput & { legacyKey: string })[] {
   const base = {
     description: "",
+    keywords: "",
     alt: "",
     handle: "",
     instagramUrl: "",

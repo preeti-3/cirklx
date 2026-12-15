@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "admin:provision": "tsx --env-file-if-exists=.env.local scripts/provision-admin.ts",
     "content:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate-content.ts",
+    "editorial:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate-editorial.ts",
     "media:cleanup": "tsx --env-file-if-exists=.env.local scripts/cleanup-media.ts",
     "test:admin": "tsx --test tests/admin.test.ts",
     "test:admin:integration": "tsx --test tests/admin.integration.ts"

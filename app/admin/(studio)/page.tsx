@@ -5,17 +5,24 @@ import {
   ArrowUpRight,
   CheckCircle2,
   FileClock,
+  BookOpen,
+  MessageSquare,
 } from "lucide-react";
 import { requireAdmin } from "@/lib/admin";
 import { contents } from "@/lib/content-store";
+import { editorial } from "@/lib/editorial-store";
 export default async function Dashboard() {
   await requireAdmin();
-  const [reels, gallery, published, drafts, recent] = await Promise.all([
+  const [reels, gallery, published, drafts, recent, blogs, reviews, editorialPublished, editorialDrafts] = await Promise.all([
     contents().countDocuments({ kind: "reel" }),
     contents().countDocuments({ kind: "gallery" }),
     contents().countDocuments({ published: true }),
     contents().countDocuments({ published: false }),
     contents().find().sort({ updatedAt: -1 }).limit(5).toArray(),
+    editorial().countDocuments({ kind: "blog" }),
+    editorial().countDocuments({ kind: "review" }),
+    editorial().countDocuments({ published: true }),
+    editorial().countDocuments({ published: false }),
   ]);
   return (
     <>
@@ -38,8 +45,10 @@ export default async function Dashboard() {
           [
             ["Total reels", reels, Film],
             ["Gallery images", gallery, Images],
-            ["Published", published, CheckCircle2],
-            ["Drafts", drafts, FileClock],
+            ["Blog articles", blogs, BookOpen],
+            ["Client reviews", reviews, MessageSquare],
+            ["Published", published + editorialPublished, CheckCircle2],
+            ["Drafts", drafts + editorialDrafts, FileClock],
           ] as const
         ).map(([label, count, Icon]) => (
           <article key={String(label)}>

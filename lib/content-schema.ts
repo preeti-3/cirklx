@@ -26,8 +26,9 @@ export const contentSchema = z
     kind: z.enum(["reel", "gallery"]),
     title: z.string().trim().min(1, "Title is required.").max(160),
     description: z.string().trim().max(2000).default(""),
+    keywords: z.string().trim().max(500).default(""),
     alt: z.string().trim().max(300).default(""),
-    category: z.string().max(80),
+    category: z.string().trim().max(80),
     handle: z.string().trim().max(80).default(""),
     instagramUrl: z
       .string()
@@ -50,8 +51,8 @@ export const contentSchema = z
     const add = (path: string, message: string) =>
       ctx.addIssue({ code: "custom", path: [path], message });
     if (value.kind === "reel") {
-      if (!(reelCategories as readonly string[]).includes(value.category))
-        add("category", "Choose a reel category.");
+      if (!value.category)
+        add("category", "Enter a reel category.");
       if (value.media.resourceType !== "video") add("media", "Upload a video.");
       if (!value.thumbnail || value.thumbnail.resourceType !== "image")
         add("thumbnail", "Upload a thumbnail.");

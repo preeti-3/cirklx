@@ -1,6 +1,7 @@
 import { assets, contents } from "./content-store";
 import { mongoClient } from "./db";
 import { mediaCloud } from "./cloudinary";
+import { editorial } from "./editorial-store";
 
 // The grace period exceeds Cloudinary's signature validity and gives interrupted edits time to finish.
 export async function cleanupMedia(apply = false) {
@@ -23,9 +24,10 @@ export async function cleanupMedia(apply = false) {
           "thumbnail.publicId": publicId,
           "thumbnail.resourceType": asset.resourceType,
         },
+        { "video.publicId": publicId, "video.resourceType": asset.resourceType },
       ],
     };
-    if (await contents().countDocuments(references)) continue;
+    if (await contents().countDocuments(references) || await editorial().countDocuments(references)) continue;
     eligible++;
     if (!apply) continue;
     const claimed = await mongoClient().withSession((session) =>
@@ -37,7 +39,7 @@ export async function cleanupMedia(apply = false) {
           { session },
         );
         if (!locked.matchedCount) return false;
-        if (await contents().countDocuments(references, { session })) {
+        if (await contents().countDocuments(references, { session }) || await editorial().countDocuments(references, { session })) {
           await assets().updateOne(
             { _id: asset._id },
             { $set: { state: asset.state } },

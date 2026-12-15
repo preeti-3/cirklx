@@ -32,6 +32,9 @@ async function ReelContent({ featured }: { featured: boolean }) {
         followers: item.followers,
         instagramUrl: item.instagramUrl,
         category: item.category,
+        title: item.title,
+        description: item.description,
+        keywords: item.keywords,
       }))}
     />
   );

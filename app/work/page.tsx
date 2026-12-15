@@ -3,6 +3,9 @@ import { PublishedReels, PublishedGallery } from "@/components/published-portfol
 import { GrowthImpact } from "@/components/growth-impact";
 import { PageHero, SectionTitle } from "@/components/ui";
 
+// Database-backed sections must not connect to Atlas during the build.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Our Work",
   description:

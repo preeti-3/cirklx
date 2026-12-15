@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
+import { randomUUID } from "node:crypto";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
 import { createAuth } from "../lib/auth";
 import { database, mongoClient } from "../lib/db";
@@ -9,15 +10,28 @@ import { assets, contents, saveContent } from "../lib/content-store";
 import { legacyContent } from "../lib/legacy-content";
 import { cleanupMedia } from "../lib/media-cleanup";
 import { mediaCloud } from "../lib/cloudinary";
+import { legacyEditorial } from "../lib/legacy-editorial";
 
 test(
   "admin authorization, publish lifecycle, and shared-media cleanup",
   { timeout: 180000 },
   async () => {
-    const repl = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
+    // Optional fallback for Windows environments unable to launch the mongod test binary.
+    // Always use a new, isolated database; never clear the configured application database.
+    const external = process.env.CIRKLX_TEST_ATLAS === "1";
+    if (external && !process.env.MONGODB_URI)
+      throw new Error("Set MONGODB_URI for the Atlas test fallback.");
+    const repl = external
+      ? null
+      : await MongoMemoryReplSet.create({ replSet: { count: 1 } });
     const origin = "http://localhost:3102";
-    process.env.MONGODB_URI = repl.getUri();
-    process.env.MONGODB_DB = "cirklx_integration";
+    process.env.MONGODB_URI = external
+      ? process.env.MONGODB_URI!
+      : repl!.getUri();
+    const testDatabase = external
+      ? `cirklx_integration_${randomUUID().replaceAll("-", "")}`
+      : "cirklx_integration";
+    process.env.MONGODB_DB = testDatabase;
     process.env.BETTER_AUTH_SECRET =
       "integration-only-secret-with-at-least-32-characters";
     process.env.BETTER_AUTH_URL = origin;
@@ -98,6 +112,21 @@ test(
         401,
       );
       assert.equal(
+        (
+          await request(
+            "/api/admin/editorial?kind=blog",
+            "GET",
+            undefined,
+            false,
+          )
+        ).status,
+        401,
+      );
+      assert.equal(
+        (await request("/api/admin/editorial", "POST", {}, false)).status,
+        401,
+      );
+      assert.equal(
         (await request("/api/admin/content")).status,
         401,
         "A valid non-admin session must be denied",
@@ -111,6 +140,18 @@ test(
         307,
       );
       await database().collection("admins").insertOne({ userId: user.user.id });
+      assert.equal(
+        (
+          await request(
+            "/api/admin/editorial",
+            "POST",
+            {},
+            true,
+            "https://evil.test",
+          )
+        ).status,
+        403,
+      );
       assert.equal((await request("/api/admin/content")).status, 200);
       assert.equal(
         (
@@ -227,6 +268,147 @@ test(
         await request("/api/admin/content?q=Shared&page=1")
       ).json();
       assert.equal(filtered.total, 1);
+      const byCategory = await (
+        await request("/api/admin/content?q=school%20reels")
+      ).json();
+      assert.equal(
+        byCategory.total,
+        2,
+        "Reel searches include categories even when the title differs",
+      );
+      const noRegex = await (await request("/api/admin/content?q=.*")).json();
+      assert.equal(noRegex.total, 0, "Search input is treated as literal text");
+
+      const blogSeed = legacyEditorial().find((item) => item.kind === "blog")!;
+      const blogInput = {
+        ...blogSeed,
+        slug: "integration-blog",
+        title: "Integration article",
+        media: thumbnail,
+        published: false,
+      };
+      assert.equal(
+        (
+          await request("/api/admin/editorial", "POST", {
+            ...blogInput,
+            media: { ...thumbnail, publicId: "untracked" },
+          })
+        ).status,
+        409,
+      );
+      const blogCreated = await request(
+        "/api/admin/editorial",
+        "POST",
+        blogInput,
+      );
+      assert.equal(blogCreated.status, 200);
+      const { id: blogId } = await blogCreated.json();
+      assert.equal(
+        (await fetch(`${origin}/blog/integration-blog`)).status,
+        404,
+        "Draft articles are not public",
+      );
+      assert.equal(
+        (
+          await request("/api/admin/editorial", "POST", {
+            ...blogInput,
+            id: blogId,
+            published: true,
+          })
+        ).status,
+        200,
+      );
+      const article = await fetch(`${origin}/blog/integration-blog`);
+      assert.equal(article.status, 200, "New slugs work without rebuilding");
+      assert.ok((await article.text()).includes("Integration article"));
+      assert.ok(
+        (await (await fetch(`${origin}/blog`)).text()).includes(
+          "Integration article",
+        ),
+      );
+      assert.equal(
+        (await request("/api/admin/editorial", "POST", blogInput)).status,
+        409,
+        "Blog slugs must be unique",
+      );
+      assert.equal(
+        (
+          await request("/api/admin/editorial", "POST", {
+            ...blogInput,
+            id: blogId,
+            slug: "renamed-blog",
+            published: true,
+          })
+        ).status,
+        200,
+      );
+      assert.equal(
+        (await fetch(`${origin}/blog/integration-blog`)).status,
+        404,
+      );
+      assert.equal((await fetch(`${origin}/blog/renamed-blog`)).status, 200);
+      assert.equal(
+        (
+          await request("/api/admin/editorial", "POST", {
+            ...blogInput,
+            id: blogId,
+            slug: "renamed-blog",
+            published: false,
+          })
+        ).status,
+        200,
+      );
+      assert.equal(
+        (await fetch(`${origin}/blog/renamed-blog`)).status,
+        404,
+        "Unpublishing invalidates article pages",
+      );
+      const reviewSeed = legacyEditorial().find(
+        (item) => item.kind === "review",
+      )!;
+      const reviewInput = {
+        ...reviewSeed,
+        title: "Integration reviewer",
+        description: "Unique client feedback for integration testing.",
+        media: thumbnail,
+        thumbnail: null,
+        video: null,
+        published: false,
+      };
+      const reviewCreated = await request(
+        "/api/admin/editorial",
+        "POST",
+        reviewInput,
+      );
+      assert.equal(reviewCreated.status, 200);
+      const { id: reviewId } = await reviewCreated.json();
+      assert.equal(
+        (await (await fetch(origin)).text()).includes(reviewInput.description),
+        false,
+      );
+      assert.equal(
+        (
+          await request("/api/admin/editorial", "POST", {
+            ...reviewInput,
+            id: reviewId,
+            published: true,
+          })
+        ).status,
+        200,
+      );
+      assert.ok(
+        (await (await fetch(origin)).text()).includes(reviewInput.description),
+        "Published review text appears on the homepage",
+      );
+      assert.equal(
+        (await request("/api/admin/editorial", "DELETE", { id: reviewId }))
+          .status,
+        200,
+      );
+      assert.equal(
+        (await (await fetch(origin)).text()).includes(reviewInput.description),
+        false,
+      );
       assert.equal(
         (await request("/api/admin/content", "DELETE", { id })).status,
         200,
@@ -238,6 +420,17 @@ test(
         "Shared referenced media must be retained",
       );
       await contents().deleteMany({});
+      assert.equal(
+        (await cleanupMedia()).eligible,
+        1,
+        "Draft blog covers remain protected from media cleanup",
+      );
+      assert.equal(
+        (await request("/api/admin/editorial", "DELETE", { id: blogId }))
+          .status,
+        200,
+      );
+      await assets().updateMany({}, { $set: { touchedAt: old } });
       assert.equal((await cleanupMedia()).eligible, 2);
       const cloud = mediaCloud();
       const destroy = cloud.uploader.destroy;
@@ -268,8 +461,17 @@ test(
           new Promise((resolve) => setTimeout(resolve, 5000)),
         ]);
       }
-      await mongoClient().close();
-      await repl.stop();
+      try {
+        if (
+          external &&
+          database().databaseName === testDatabase &&
+          /^cirklx_integration_[a-f0-9]{32}$/.test(testDatabase)
+        )
+          await database().dropDatabase();
+      } finally {
+        await mongoClient().close();
+        await repl?.stop();
+      }
     }
   },
 );

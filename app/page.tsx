@@ -4,9 +4,11 @@ import { PublishedReels, PublishedGallery } from "@/components/published-portfol
 import { HomeFaq } from "@/components/home-faq";
 import { HomeHero } from "@/components/home-hero";
 import { SectionTitle } from "@/components/ui";
-import { TestimonialSlider } from "@/components/testimonial-slider";
+import { PublishedReviews, PublishedLatestBlog } from "@/components/published-editorial";
 import { processSteps } from "@/lib/content";
-import { LatestBlog } from "@/components/latest-blog";
+
+// Database-backed sections must not connect to Atlas during the build.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Social Media Content That Gets Views",
@@ -165,7 +167,7 @@ export default function HomePage() {
           <SectionTitle className="mb-8 text-center md:mb-10">
             Loved by <span className="serif">top creators</span>
           </SectionTitle>
-          <TestimonialSlider />
+          <PublishedReviews />
         </div>
       </section>
 
@@ -177,7 +179,7 @@ export default function HomePage() {
           <HomeFaq />
         </div>
       </section>
-      <LatestBlog />
+      <PublishedLatestBlog />
     </>
   );
 }
