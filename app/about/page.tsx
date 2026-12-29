@@ -1,13 +1,9 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { ClientLogoStrip } from "@/components/client-logo-strip";
 import { PageHero, SectionTitle } from "@/components/ui";
 
-export const metadata: Metadata = {
-  title: "About Us",
-  description:
-    "Meet the CirklX team and the principles behind our social-first creative work.",
-};
+export const metadata = pageMetadata("/about", "About Our Creative Agency", "Meet the CirklX team and discover the principles behind our social media marketing, content production and creative work.");
 
 const values = [
   [

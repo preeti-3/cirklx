@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { Cta, SectionTitle } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Event Marketing, Reels & PR", description: "Promote your event, cover it on the ground, and share its best moments with CirklX Agency." };
+export const metadata = pageMetadata("/events", "Event Marketing, Reels & PR", "Promote your event with CirklX: event marketing, on-ground social media coverage, highlight Reels and PR outreach.");
 
 const services = [
   ["Event Marketing", "Plan a clear campaign around your event goals. We create promotional content, announcements, and social media updates that help the right people discover your event."],

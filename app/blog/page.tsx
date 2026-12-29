@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHero, SectionTitle } from "@/components/ui";
@@ -7,7 +7,7 @@ import { publishedBlogs } from "@/lib/public-editorial";
 // Read CMS content at request time so deployments do not require database access.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Blog", description: "Social media strategy, content and growth insights from CirklX." };
+export const metadata = pageMetadata("/blog", "Social Media & Branding Insights", "Read practical social media strategy, branding, design and content marketing insights from the CirklX team.");
 
 export default async function BlogPage() {
   const posts = await publishedBlogs();

@@ -6,6 +6,7 @@ import { ArrowUpRight } from "lucide-react";
 import { BlogShare } from "@/components/blog-share";
 import { Cta, SectionTitle } from "@/components/ui";
 import { publishedBlogs } from "@/lib/public-editorial";
+import { jsonLd, siteName, siteUrl } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: post.title,
     description: post.description,
     alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: { type: "article", title: post.title, description: post.description, url: `/blog/${post.slug}`, images: [{ url: post.image, alt: post.title }], publishedTime: post.published },
+    openGraph: { type: "article", siteName, title: post.title, description: post.description, url: `/blog/${post.slug}`, images: [{ url: post.image, alt: post.title }], publishedTime: post.published },
     twitter: { card: "summary_large_image", title: post.title, description: post.description, images: [post.image] },
   };
 }
@@ -32,6 +33,17 @@ export default async function BlogDetailPage({ params }: Props) {
   const sectionId = (index: number) => "article-section-" + (index + 1);
 
   return <div data-theme="light" className="blog-detail pb-20 pt-28 md:pb-[120px] md:pt-[170px]">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: post.title,
+      description: post.description,
+      image: new URL(post.image, siteUrl).href,
+      datePublished: post.published,
+      mainEntityOfPage: new URL(`/blog/${post.slug}`, siteUrl).href,
+      author: { "@type": "Organization", name: "CirklX Team", url: siteUrl },
+      publisher: { "@id": siteUrl + "/#organization" },
+    }) }} />
     <article className="blog-article container-x">
       <header className="blog-heading">
         <h1>{post.title}</h1>

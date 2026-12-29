@@ -1,13 +1,9 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { ProjectTags } from "@/components/project-tags";
 import { Cta, PageHero, SectionTitle } from "@/components/ui";
 
-export const metadata: Metadata = {
-  title: "Services",
-  description:
-    "Social media marketing, optimization, video, design, branding and web services by CirklX.",
-};
+export const metadata = pageMetadata("/service", "Social Media Marketing & Creative Services", "Explore CirklX services: social media management, Reels, video editing, graphic design, branding and website design for brands and creators.");
 
 const pillars = [
   [

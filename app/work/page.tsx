@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { PublishedReels, PublishedGallery } from "@/components/published-portfolio";
 import { GrowthImpact } from "@/components/growth-impact";
 import { PageHero, SectionTitle } from "@/components/ui";
@@ -6,11 +6,7 @@ import { PageHero, SectionTitle } from "@/components/ui";
 // Database-backed sections must not connect to Atlas during the build.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Our Work",
-  description:
-    "Explore CirklX reels, graphics, product visuals and brand identity work.",
-};
+export const metadata = pageMetadata("/work", "Our Work & Creative Portfolio", "Explore the CirklX portfolio of Reels, social media campaigns, product visuals, graphics and brand identity projects.");
 const stats = [
   ["5M+", "Total views for clients"],
   ["2.5K+", "Videos & creatives delivered"],

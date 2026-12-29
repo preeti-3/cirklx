@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { PublishedReels, PublishedGallery } from "@/components/published-portfolio";
 import { HomeFaq } from "@/components/home-faq";
@@ -10,11 +10,7 @@ import { processSteps } from "@/lib/content";
 // Database-backed sections must not connect to Atlas during the build.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Social Media Content That Gets Views",
-  description:
-    "CirklX plans, shoots, edits and publishes high-performing Reels, Shorts and social posts.",
-};
+export const metadata = pageMetadata("/", "Social Media Marketing Agency", "CirklX helps brands and creators grow with social media marketing, Reels, video editing, content production and brand design.");
 const tools = [
   ["/instaIcon.png", "Instagram Reels"],
   ["/icon4.webp", "YouTube Shorts"],
